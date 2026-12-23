@@ -641,11 +641,11 @@ class Angular:
 
     def __sub__(self, other):
         """
-        Difference of two objects (might have different orders).
+        Difference of two objects (might have different sizes).
         """
-        a, b, = sorted([self.c, other.c], key=len)
+        a, b, = sorted([self.c, -other.c], key=len)
         c = b.copy()  # copy the longer array
-        c[:len(a)] -= a  # subtract the shorter array from the relevant part
+        c[:len(a)] += a  # add the shorter array to the relevant part
         return Angular(c)
 
     def __mul__(self, obj):
