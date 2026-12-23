@@ -22,14 +22,19 @@ jobs:
         py-ver: ["3.8", "3.14"]
         ext: [cython] # with/without Cython extension
         include:
+          - os: ubuntu-24.04 # (last with Python 3.8)
+            py-ver: "3.8"
+            ext: cython
           # test no-cython only on Ubuntu (fastest runner)
-          - os: ubuntu-latest
+          - os: ubuntu-24.04 # (last with Python 3.8)
             py-ver: "3.8"
             ext: no-cython
           - os: ubuntu-latest
             py-ver: "3.14"
             ext: no-cython
         exclude:
+          - os: ubuntu-latest # (Python 3.8 unavailable)
+            py-ver: "3.8"
           # skip to save resources
           - os: macos-15-intel
             py-ver: "3.14"
