@@ -65,13 +65,13 @@ def test_ppolynomial_copy():
     r = np.arange(n, dtype=float)
     P0 = PiecewisePolynomial(r, [(0, n/2, [0, 1], 0, n/2),
                                  (n/2, n, [1, -1], n/2, n/2)])
-    assert(len(P0.p) == 2)
+    assert len(P0.p) == 2
     P0c = P0.copy()
-    assert(len(P0c.p) == len(P0.p))
+    assert len(P0c.p) == len(P0.p)
 
     # should not change P0 and P0c
     P1 = 2 * P0
-    assert(len(P1.p) == len(P0.p))
+    assert len(P1.p) == len(P0.p)
     assert_allclose(P0.func, P0c.func)
     assert_allclose(P0.abel, P0c.abel)
     assert_allclose(P1.func, (P0 * 2).func)
@@ -84,7 +84,7 @@ def test_ppolynomial_copy():
 
     # should change P0, but not P0c
     P0 *= 2
-    assert(len(P0.p) == len(P0c.p))
+    assert len(P0.p) == len(P0c.p)
     assert_allclose(P0.func, P1.func)
     assert_allclose(P0.abel, P1.abel)
     assert_allclose(P0.func, (P0c * 2).func)
@@ -241,42 +241,42 @@ def test_rcos():
     rows = np.array([0, 0, -1, 1])
     cols = np.array([0, 1,  1, 0])
     r, cos = rcos(rows, cols)
-    assert(r.shape == cos.shape == rows.shape)
+    assert r.shape == cos.shape == rows.shape
     assert_allclose(r, [0, 1, np.sqrt(2), 1])
     assert_allclose(cos, [0, 0, np.sqrt(1/2), -1])
 
     n = 5
     r, cos = rcos(shape=(n, n))
     # shape
-    assert(r.shape == cos.shape == (5, 5))
+    assert r.shape == cos.shape == (5, 5)
     # default origin
-    assert(r[n // 2, n // 2] == 0)
-    assert(r[0, 0] == r[0, -1] == r[-1, -1] == r[-1, 0] != 0)
-    assert(cos[0, n // 2] == 1)
-    assert(cos[-1, n // 2] == -1)
-    assert(cos[n // 2, 0] == cos[n // 2, -1] == 0)
-    assert(cos[0, 0] == cos[0, -1] == -cos[-1, -1] == -cos[-1, 0] != 0)
+    assert r[n // 2, n // 2] == 0
+    assert r[0, 0] == r[0, -1] == r[-1, -1] == r[-1, 0] != 0
+    assert cos[0, n // 2] == 1
+    assert cos[-1, n // 2] == -1
+    assert cos[n // 2, 0] == cos[n // 2, -1] == 0
+    assert cos[0, 0] == cos[0, -1] == -cos[-1, -1] == -cos[-1, 0] != 0
 
     r, cos = rcos(shape=(n, n), origin=(0, 0))
     # origin at upper left corner
-    assert(r[0, 0] == 0)
-    assert(r[0, -1] == r[-1, 0] != 0)
-    assert(cos[-1, 0] == -1)
-    assert(cos[0, -1] == 0)
+    assert r[0, 0] == 0
+    assert r[0, -1] == r[-1, 0] != 0
+    assert cos[-1, 0] == -1
+    assert cos[0, -1] == 0
 
     r, cos = rcos(shape=(n, n), origin=(-1, 0))
     # origin at lower left corner
-    assert(r[-1, 0] == 0)
-    assert(r[0, 0] == r[-1, -1] != 0)
-    assert(cos[0, 0] == 1)
-    assert(cos[-1, 0] == 0)
+    assert r[-1, 0] == 0
+    assert r[0, 0] == r[-1, -1] != 0
+    assert cos[0, 0] == 1
+    assert cos[-1, 0] == 0
 
     r, cos = rcos(shape=(n, n), origin=(0, -1))
     # origin at upper right corner
-    assert(r[0, -1] == 0)
-    assert(r[0, 0] == r[-1, -1] != 0)
-    assert(cos[-1, -1] == -1)
-    assert(cos[0, 0] == 0)
+    assert r[0, -1] == 0
+    assert r[0, 0] == r[-1, -1] != 0
+    assert cos[-1, -1] == -1
+    assert cos[0, 0] == 0
 
 
 def test_angular():
