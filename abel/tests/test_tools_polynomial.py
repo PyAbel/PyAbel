@@ -287,13 +287,20 @@ def test_angular():
     A = Angular(2)
     assert A.c == [2.0]
 
+    # addition, subtraction
+    B = Angular.cos(2)
+    assert_allclose((A + B).c, [2, 0, 1], err_msg='-> 2 + cos^2')
+    assert_allclose((B + A).c, [2, 0, 1], err_msg='-> cos^2 + 2')
+    assert_allclose((A - B).c, [2, 0, -1], err_msg='-> 2 - cos^2')
+    assert_allclose((B - A).c, [-2, 0, 1], err_msg='-> cos^2 - 2')
+
     # multiplication of objects
     Ac = Angular.cos(3)
     As = Angular.sin(4)
     Acs = Angular.cossin(3, 4)
     assert_allclose((Ac * As).c, Acs.c)
 
-    # Legendre, multiplication by number, subtraction
+    # Legendre, multiplication by number
     Al = Angular.legendre([0] * 2 + [1])  # P₂
     Aref = 3/2 * Angular.cos(2) - Angular(1/2)
     assert_allclose(Al.c, Aref.c, atol=1e-15, err_msg='-> P_2')
