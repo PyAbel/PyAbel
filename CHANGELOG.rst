@@ -18,6 +18,7 @@ Unreleased
   (PR #419, #420).
 * Added Nestor–Olsen transform method (PR #421)
 * Dasch methods now also implement the forward transform (PR #424).
+* Corrected wrong sign in tools.polynomial.Angular subtraction (PR #428).
 
 v0.9.1 (2025-09-22)
 -------------------
