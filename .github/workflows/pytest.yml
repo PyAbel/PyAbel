@@ -42,9 +42,9 @@ jobs:
             py-ver: "3.8"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.py-ver }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.py-ver }}
         cache: "pip"
