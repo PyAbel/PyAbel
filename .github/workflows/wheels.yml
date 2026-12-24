@@ -14,9 +14,9 @@ jobs:
         ]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: "3.13" # for cibuildwheel itself
     - name: Install cibuildwheel
@@ -38,7 +38,7 @@ jobs:
           python -m pytest --pyargs abel --log-level=WARN &&
           python {package}/.github/workflows/save-test.py {package} {wheel}
       run: python -m cibuildwheel --output-dir wheels
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: wheels(${{ github.ref_name }})${{ matrix.os }}
         path: ./wheels/*
