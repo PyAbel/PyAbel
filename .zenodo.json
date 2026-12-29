@@ -18,7 +18,11 @@
     },
     {
       "name": "Shih, Gilbert"
-    } 
+    },
+    {
+      "affiliation": "SIGS, Tsinghua University",
+      "name": "Chen, Junhao"
+    }
   ],
   "license": "MIT",
   "upload_type": "software"

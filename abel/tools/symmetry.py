@@ -106,25 +106,29 @@ def get_image_quadrants(IM, reorient=True, symmetry_axis=None,
     IM = np.atleast_2d(IM)
 
     if not isinstance(symmetry_axis, (list, tuple)):
-        # if the user supplies an int, make it into a 1-element list:
+        # if the user supplies an int or None, make it into a 1-element list:
         symmetry_axis = [symmetry_axis]
+    elif len(symmetry_axis) == 0:
+        symmetry_axis = [None]
 
-    if ((symmetry_axis == [None] and (use_quadrants[0]==False
-                                   or use_quadrants[1]==False
-                                   or use_quadrants[2]==False
-                                   or use_quadrants[3]==False)) or
-        # at least one empty
-        (symmetry_axis == [0] and use_quadrants[0]==False and
-                                  use_quadrants[1]==False) or # top empty
-        (symmetry_axis == [0] and use_quadrants[2]==False and
-                                  use_quadrants[3]==False) or # bot empty
-        (symmetry_axis == [1] and use_quadrants[1]==False and
-                                  use_quadrants[2]==False) or # left empty
-        (symmetry_axis == [1] and use_quadrants[0]==False and
-                                  use_quadrants[3]==False)    # right empty
-                                                                or
-        not np.any(use_quadrants)
-        ):
+    if any(isinstance(ax, bool) or ax not in (None, 0, 1)
+           for ax in symmetry_axis):
+        raise ValueError(f'Invalid symmetry_axis={symmetry_axis!r}. '
+                         'Valid values are None, 0, 1, or (0, 1).')
+
+    sym0 = 0 in symmetry_axis
+    sym1 = 1 in symmetry_axis
+
+    empty = not np.any(use_quadrants)
+    if not sym0 and not sym1:
+        empty = empty or not all(use_quadrants)
+    elif sym0 and not sym1:
+        empty = empty or not (use_quadrants[0] or use_quadrants[1])
+        empty = empty or not (use_quadrants[2] or use_quadrants[3])
+    elif sym1 and not sym0:
+        empty = empty or not (use_quadrants[1] or use_quadrants[2])
+        empty = empty or not (use_quadrants[0] or use_quadrants[3])
+    if empty:
         raise ValueError('At least one quadrant would be empty. Please check '
                          'symmetry_axis and use_quadrant values to ensure '
                          'that all quadrants will have a defined value.')
@@ -135,27 +139,26 @@ def get_image_quadrants(IM, reorient=True, symmetry_axis=None,
     n_c = n // 2 + n % 2
     m_c = m // 2 + m % 2
 
-
-    if isinstance(symmetry_axis, tuple) and not reorient:
+    if (sym0 or sym1) and not reorient:
         raise ValueError(
-            'In order to add quadrants (i.e., to apply horizontal or \
-            vertical symmetry), you must reorient the image.')
+            'In order to add quadrants (i.e., to apply horizontal or '
+            'vertical symmetry), you must reorient the image.')
 
     if symmetrize_method == "fourier":
-        if np.sum(use_quadrants)<4:
+        if np.sum(use_quadrants) < 4:
             warnings.warn("Using Fourier transformation to symmetrize the"
                           " data will use all 4 quadrants!!")
-        if 0 in symmetry_axis:
+        if sym0:
             IM = fftpack.ifft(fftpack.fft(IM).real).real
-        if 1 in symmetry_axis:
+        if sym1:
             IM = fftpack.ifft(fftpack.fft(IM.T).real).T.real
 
     # define 4 quadrants of the image
     # see definition above
-    Q0 = IM[:n_c, -m_c:]*use_quadrants[0]
-    Q1 = IM[:n_c, :m_c]*use_quadrants[1]
-    Q2 = IM[-n_c:, :m_c]*use_quadrants[2]
-    Q3 = IM[-n_c:, -m_c:]*use_quadrants[3]
+    Q0 = IM[:n_c, -m_c:] * use_quadrants[0]
+    Q1 = IM[:n_c, :m_c] * use_quadrants[1]
+    Q2 = IM[-n_c:, :m_c] * use_quadrants[2]
+    Q3 = IM[-n_c:, -m_c:] * use_quadrants[3]
 
     if reorient:
         Q1 = np.fliplr(Q1)
@@ -166,17 +169,17 @@ def get_image_quadrants(IM, reorient=True, symmetry_axis=None,
         return Q0, Q1, Q2, Q3
 
     elif symmetrize_method == "average":
-        if symmetry_axis==(0, 1):
-            Q = (Q0 + Q1 + Q2 + Q3)/np.sum(use_quadrants)
+        if sym0 and sym1:
+            Q = (Q0 + Q1 + Q2 + Q3) / np.sum(use_quadrants)
             return Q, Q, Q, Q
 
-        if 0 in symmetry_axis:   #  vertical axis image symmetry
-            Q0 = Q1 = (Q0 + Q1)/(use_quadrants[0] + use_quadrants[1])
-            Q2 = Q3 = (Q2 + Q3)/(use_quadrants[2] + use_quadrants[3])
+        if sym0:   # vertical axis image symmetry
+            Q0 = Q1 = (Q0 + Q1) / (use_quadrants[0] + use_quadrants[1])
+            Q2 = Q3 = (Q2 + Q3) / (use_quadrants[2] + use_quadrants[3])
 
-        if 1 in symmetry_axis:   # horizontal axis image symmetry
-            Q1 = Q2 = (Q1 + Q2)/(use_quadrants[1] + use_quadrants[2])
-            Q0 = Q3 = (Q0 + Q3)/(use_quadrants[0] + use_quadrants[3])
+        if sym1:   # horizontal axis image symmetry
+            Q1 = Q2 = (Q1 + Q2) / (use_quadrants[1] + use_quadrants[2])
+            Q0 = Q3 = (Q0 + Q3) / (use_quadrants[0] + use_quadrants[3])
 
         return Q0, Q1, Q2, Q3
     else:

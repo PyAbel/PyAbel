@@ -78,6 +78,10 @@ def linbasex_transform(IM, basis_dir=None, proj_angles=[0, np.pi/2],
         (only if **return_Beta** = ``True``)
         projection profiles at angles **proj_angles**
     """
+    if direction != 'inverse':
+        raise ValueError('Only "inverse" direction is implemented for '
+                         f'"linbasex", got "{direction}"')
+
     IM = np.atleast_2d(IM)
 
     # duplicate the quadrant, re-forming the whole image.
@@ -86,13 +90,11 @@ def linbasex_transform(IM, basis_dir=None, proj_angles=[0, np.pi/2],
                  original_image_shape=(quad_rows*2-1, quad_cols*2-1))
 
     # inverse Abel transform
-    recon, radial, Beta, QLz = linbasex_transform_full(full_image,
-                               basis_dir=basis_dir, proj_angles=proj_angles,
-                               legendre_orders=legendre_orders,
-                               radial_step=radial_step, smoothing=smoothing,
-                               threshold=threshold, clip=clip,
-                               norm_range=norm_range,
-                               verbose=verbose)
+    recon, radial, Beta, QLz = linbasex_transform_full(
+        full_image, basis_dir=basis_dir, proj_angles=proj_angles,
+        legendre_orders=legendre_orders, radial_step=radial_step,
+        smoothing=smoothing, rcond=rcond, threshold=threshold, clip=clip,
+        norm_range=norm_range, direction=direction, verbose=verbose)
 
     # unpack upper right quadrant
     inv_IM = abel.tools.symmetry.get_image_quadrants(recon)[0]
@@ -195,6 +197,10 @@ def linbasex_transform_full(IM, basis_dir=None, proj_angles=[0, np.pi/2],
     projections : numpy 2D array
         projection profiles at angles **proj_angles**
     """
+
+    if direction != 'inverse':
+        raise ValueError('Only "inverse" direction is implemented for '
+                         f'"linbasex", got "{direction}"')
 
     IM = np.atleast_2d(IM)
 

@@ -17,6 +17,19 @@ from . import rbasex
 from . import tools
 
 
+_QUADRANT_METHODS = {
+    "basex": basex.basex_transform,
+    "daun": daun.daun_transform,
+    "direct": direct.direct_transform,
+    "hansenlaw": hansenlaw.hansenlaw_transform,
+    "nestorolsen": nestorolsen.nestorolsen_transform,
+    "onion_bordas": onion_bordas.onion_bordas_transform,
+    "onion_peeling": dasch.onion_peeling_transform,
+    "two_point": dasch.two_point_transform,
+    "three_point": dasch.three_point_transform,
+}
+
+
 class Transform:
     r"""
     Abel transform image class. Also accessible as :class:`abel.Transform`.
@@ -459,6 +472,14 @@ class Transform:
     # end of class instance
 
     def _verify_some_inputs(self):
+        if self.direction not in ('forward', 'inverse'):
+            raise ValueError(f'Unknown direction "{self.direction}". '
+                             'Must be "forward" or "inverse".')
+
+        if (self.method not in _QUADRANT_METHODS and
+                self.method not in ('linbasex', 'rbasex')):
+            raise ValueError(f'Unknown transform method "{self.method}".')
+
         if self.IM.ndim == 1 or np.shape(self.IM)[0] <= 2:
             raise ValueError('Data must be 2-dimensional. '
                              'To transform a single row, '
@@ -512,7 +533,9 @@ class Transform:
 
     def _abel_transform_image_full_linbasex(self, **transform_options):
         self.transform, self.radial, self.Beta, self.projection = \
-            linbasex.linbasex_transform_full(self.IM, **transform_options)
+            linbasex.linbasex_transform_full(self.IM,
+                                             direction=self.direction,
+                                             **transform_options)
 
     def _abel_transform_image_full_rbasex(self, **transform_options):
         self.transform, self.distr = \
@@ -520,24 +543,6 @@ class Transform:
                                     **transform_options)
 
     def _abel_transform_image_by_quadrant(self, **transform_options):
-
-        abel_transform = {
-            "basex": basex.basex_transform,
-            "daun": daun.daun_transform,
-            "direct": direct.direct_transform,
-            "hansenlaw": hansenlaw.hansenlaw_transform,
-            "nestorolsen": nestorolsen.nestorolsen_transform,
-            "onion_bordas": onion_bordas.onion_bordas_transform,
-            "onion_peeling": dasch.onion_peeling_transform,
-            "two_point": dasch.two_point_transform,
-            "three_point": dasch.three_point_transform,
-        }
-
-        self._verboseprint(f'Calculating {self.direction} Abel transform using'
-                           f' {self.method} method -\n    image size:'
-                           f' {self.IM.shape[0]}x{self.IM.shape[1]}')
-
-        t0 = time.time()
 
         # split image into quadrants
         Q0, Q1, Q2, Q3 = tools.symmetry.get_image_quadrants(
@@ -547,12 +552,12 @@ class Transform:
                          symmetrize_method=self._symmetrize_method)
 
         def selected_transform(Z):
-            return abel_transform[self.method](Z, direction=self.direction,
-                                               **transform_options)
+            return _QUADRANT_METHODS[self.method](Z, direction=self.direction,
+                                                  **transform_options)
 
         AQ0 = AQ1 = AQ2 = AQ3 = None
 
-        # Inverse Abel transform for quadrant 1 (all include Q1)
+        # Abel transform for quadrant 1 (all cases include Q1)
         AQ1 = selected_transform(Q1)
 
         if 1 not in self._symmetry_axis:
@@ -561,7 +566,7 @@ class Transform:
         if 0 not in self._symmetry_axis:
             AQ0 = selected_transform(Q0)
 
-        if None in self._symmetry_axis:
+        if 0 not in self._symmetry_axis and 1 not in self._symmetry_axis:
             AQ3 = selected_transform(Q3)
 
         # reassemble image
@@ -569,8 +574,6 @@ class Transform:
                                 (AQ0, AQ1, AQ2, AQ3),
                                 original_image_shape=self.IM.shape,
                                 symmetry_axis=self._symmetry_axis)
-
-        self._verboseprint(f'{time.time() - t0:.2f} seconds')
 
     def _integration(self, angular_integration, transform_options,
                      **angular_integration_options):

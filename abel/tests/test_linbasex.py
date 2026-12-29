@@ -1,7 +1,7 @@
 import numpy as np
-from numpy.testing import assert_allclose, assert_array_less
+from numpy.testing import assert_allclose, assert_array_less, assert_raises
 import abel
-from abel.linbasex import linbasex_transform_full
+from abel.linbasex import linbasex_transform, linbasex_transform_full
 
 
 def test_linbasex_shape():
@@ -164,6 +164,25 @@ def test_linbasex_mean_beta():
     check(0.03, 0.03, radial_step=2, clip=10)
 
 
+def test_linbasex_direction_and_rcond():
+    """Check that unsupported directions raise ValueError and rcond works."""
+    n = 11
+    x = np.ones((n, n))
+    q = np.ones((6, 6))
+
+    assert_raises(ValueError, linbasex_transform_full, x, direction='forward')
+    assert_raises(ValueError, linbasex_transform, q, direction='forward')
+
+    recon_default = linbasex_transform(q, rcond=0.0005)
+    recon_high = linbasex_transform(q, rcond=0.5)
+    full = abel.tools.symmetry.put_image_quadrants(
+        (q, q, q, q), original_image_shape=(n, n))
+    expected_high = abel.tools.symmetry.get_image_quadrants(
+        linbasex_transform_full(full, rcond=0.5)[0])[0]
+    assert_allclose(recon_high, expected_high)
+    assert not np.allclose(recon_default, recon_high)
+
+
 if __name__ == "__main__":
     test_linbasex_shape()
     test_linbasex_shape_radial_step()
@@ -172,3 +191,4 @@ if __name__ == "__main__":
     test_linbasex_forward_dribinski_image()
     test_linbasex_odd_sign()
     test_linbasex_mean_beta()
+    test_linbasex_direction_and_rcond()
