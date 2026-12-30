@@ -21,7 +21,8 @@ Unreleased
 * Corrected wrong sign in tools.polynomial.Angular subtraction (PR #428).
 * Added unit tests for abel.Transform and fixed symmetry_axis handling in
   tools.symmetry.get_image_quadrants, direction/rcond forwarding in linbasex,
-  and duplicate verbose output in Transform.
+  duplicate verbose output in Transform, and directory creation in
+  get_basis_dir(make=True) when a basis directory is already configured.
 
 v0.9.1 (2025-09-22)
 -------------------

@@ -327,6 +327,26 @@ def test_basis_dir():
             os.remove(path)
 
 
+def test_basis_dir_deferred_make():
+    """Test get_basis_dir(make=True) creates a dir set with make=False."""
+    prev = get_basis_dir(make=False)
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            nested = os.path.join(tmpdir, 'missing_parent', 'basis_cache')
+            set_basis_dir(nested, make=False)
+            assert get_basis_dir(make=False) == nested
+            assert not os.path.exists(nested)
+
+            assert get_basis_dir(make=True) == nested
+            assert os.path.isdir(nested)
+
+            # None remains a safe no-op even with make=True
+            set_basis_dir(None)
+            assert get_basis_dir(make=True) is None
+    finally:
+        set_basis_dir(prev, make=False)
+
+
 def test_basis_dir_cleanup():
     """Test basis_dir_cleanup for single, list, all, and warning cases."""
     im = SampleImage(n=15, name='Gaussian', sigma=3).abel
@@ -383,4 +403,5 @@ if __name__ == "__main__":
     test_transform_angular_integration()
     test_transform_verbose()
     test_basis_dir()
+    test_basis_dir_deferred_make()
     test_basis_dir_cleanup()

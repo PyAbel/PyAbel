@@ -645,6 +645,8 @@ def get_basis_dir(make=False):
 
     if _basis_dir == '':
         set_basis_dir('', make)
+    elif make:
+        _make_basis_dir()  # (safe for None)
 
     return _basis_dir
 
