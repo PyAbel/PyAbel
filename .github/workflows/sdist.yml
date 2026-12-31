@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        py-ver: ["3.8", "3.14"]
+        py-ver: ["3.8", "3.15"]
         ext: [cython, no-cython] # with/without Cython extension
 
     steps:
