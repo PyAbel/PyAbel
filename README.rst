@@ -71,7 +71,7 @@ The outcome of the numerical Abel transform depends on the exact method used. So
 Installation
 ------------
 
-PyAbel requires Python 3.8–3.14. `NumPy <https://numpy.org/>`__ and `SciPy <https://scipy.org/>`__ are also required, and `Matplotlib <https://matplotlib.org/>`__ is required to run the examples. If you don't already have Python, we recommend an "all in one" Python package such as the `Anaconda Python Distribution <https://www.anaconda.com/download>`__, which is available for free.
+PyAbel requires Python 3.8–3.15. `NumPy <https://numpy.org/>`__ and `SciPy <https://scipy.org/>`__ are also required, and `Matplotlib <https://matplotlib.org/>`__ is required to run the examples. If you don't already have Python, we recommend an "all in one" Python package such as the `Anaconda Python Distribution <https://www.anaconda.com/download>`__, which is available for free.
 
 The latest release can be installed from `PyPI <https://pypi.org/project/PyAbel/>`__ with ::
 
@@ -239,12 +239,12 @@ Citation
 
 First and foremost, please cite the paper(s) corresponding to the implementation of the Abel transform that you use in your work. The references can be found at the links above.
 
-If you find PyAbel useful in you work, it would bring us great joy if you would cite the project. You can find the DOI for the lastest verison at `Zenodo <https://dx.doi.org/10.5281/zenodo.594858>`__.
+If you find PyAbel useful in you work, it would bring us great joy if you would cite the project. You can find the DOI for the lastest verison at `Zenodo <https://doi.org/10.5281/zenodo.594858>`__.
 
 .. begin-github-only6
 
-.. image:: https://zenodo.org/badge/30170345.svg
-    :target: https://zenodo.org/badge/latestdoi/30170345
+.. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.17180736.svg
+    :target: https://doi.org/10.5281/zenodo.17180736
 
 .. end-github-only6
 

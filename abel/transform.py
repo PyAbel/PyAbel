@@ -630,7 +630,8 @@ def get_basis_dir(make=False):
     Parameters
     ----------
     make : bool
-        create the directory if it does not exist (default: no)
+        if using the system-dependent default directory but it does not exit
+        yet, create it (default: no)
 
     Returns
     -------
