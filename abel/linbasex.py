@@ -195,6 +195,8 @@ def linbasex_transform_full(IM, basis_dir=None, proj_angles=[0, np.pi/2],
     projections : numpy 2D array
         projection profiles at angles **proj_angles**
     """
+    if direction != 'inverse':
+        raise ValueError('Forward "linbasex" transform not implemented')
 
     IM = np.atleast_2d(IM)
 
