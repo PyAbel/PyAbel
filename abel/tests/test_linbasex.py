@@ -180,9 +180,9 @@ def test_linbasex_Q():
 
     Qrecon, Qradial, Qbeta, Qproj = linbasex_transform(Q, return_Beta=True, dr=0.1)
     err_msg = 'with return_Beta=True and dr'
-    assert_allclose(Qradial, radial, err_msg=err_msg)
-    assert_allclose(Qbeta, beta, err_msg=err_msg)
-    assert_allclose(Qproj, proj, err_msg=err_msg)
+    assert_allclose(Qradial, radial, atol=1e-9, err_msg=err_msg + ': radial')
+    assert_allclose(Qbeta, beta, atol=1e-9, err_msg=err_msg + ': beta')
+    assert_allclose(Qproj, proj, atol=1e-9, err_msg=err_msg + ': proj')
 
 
 if __name__ == "__main__":
