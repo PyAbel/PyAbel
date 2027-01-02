@@ -1,7 +1,8 @@
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_less
 import abel
-from abel.linbasex import linbasex_transform_full
+from abel.linbasex import linbasex_transform, linbasex_transform_full
+from abel.tools.analytical import SampleImage
 
 
 def test_linbasex_shape():
@@ -73,7 +74,7 @@ def test_linbasex_forward_dribinski_image():
     """
 
     # BASEX sample image
-    IM = abel.tools.analytical.SampleImage(n=1001, name="dribinski").func
+    IM = SampleImage(n=1001, name="dribinski").func
 
     # forward Abel transform
     fIM = abel.Transform(IM, method='hansenlaw', direction='forward')
@@ -114,10 +115,10 @@ def test_linbasex_odd_sign():
 
 
 def test_linbasex_mean_beta():
-    """Check integrated intensities and averaged anisotropies using the
-       Lin-BASEX test image
+    """ Check integrated intensities and averaged anisotropies using the
+        Lin-BASEX test image
     """
-    im = abel.tools.analytical.SampleImage(n=513, name='Gerber', sigma=5).abel
+    im = SampleImage(n=513, name='Gerber', sigma=5).abel
 
     # original radii and beta values for Gerber sample image:
     # sphere: 1     2    3    4    5    6      7     8
@@ -164,6 +165,26 @@ def test_linbasex_mean_beta():
     check(0.03, 0.03, radial_step=2, clip=10)
 
 
+def test_linbasex_Q():
+    """ Basic test of linbasex_transform() wrapper
+    """
+    im = SampleImage(n=51, name='Gaussian', sigma=10).abel
+    Q = abel.tools.symmetry.get_image_quadrants(im)[0]
+
+    # full-transform reference
+    recon, radial, beta, proj = linbasex_transform_full(im)
+    invQ = abel.tools.symmetry.get_image_quadrants(recon)[0]
+
+    Qrecon = linbasex_transform(Q)
+    assert_allclose(Qrecon, invQ, err_msg='defaults')
+
+    Qrecon, Qradial, Qbeta, Qproj = linbasex_transform(Q, return_Beta=True, dr=0.1)
+    err_msg = 'with return_Beta=True and dr'
+    assert_allclose(Qradial, radial, atol=1e-9, err_msg=err_msg + ': radial')
+    assert_allclose(Qbeta, beta, atol=1e-9, err_msg=err_msg + ': beta')
+    assert_allclose(Qproj, proj, atol=1e-9, err_msg=err_msg + ': proj')
+
+
 if __name__ == "__main__":
     test_linbasex_shape()
     test_linbasex_shape_radial_step()
@@ -172,3 +193,4 @@ if __name__ == "__main__":
     test_linbasex_forward_dribinski_image()
     test_linbasex_odd_sign()
     test_linbasex_mean_beta()
+    test_linbasex_Q()
