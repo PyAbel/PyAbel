@@ -78,6 +78,8 @@ def linbasex_transform(IM, basis_dir=None, proj_angles=[0, np.pi/2],
         (only if **return_Beta** = ``True``)
         projection profiles at angles **proj_angles**
     """
+    kwargs = locals()  # save for passing to linbasex_transform_full()
+
     IM = np.atleast_2d(IM)
 
     # duplicate the quadrant, re-forming the whole image.
@@ -86,13 +88,10 @@ def linbasex_transform(IM, basis_dir=None, proj_angles=[0, np.pi/2],
                  original_image_shape=(quad_rows*2-1, quad_cols*2-1))
 
     # inverse Abel transform
-    recon, radial, Beta, QLz = linbasex_transform_full(full_image,
-                               basis_dir=basis_dir, proj_angles=proj_angles,
-                               legendre_orders=legendre_orders,
-                               radial_step=radial_step, smoothing=smoothing,
-                               threshold=threshold, clip=clip,
-                               norm_range=norm_range,
-                               verbose=verbose)
+    kwargs['IM'] = full_image
+    del kwargs['return_Beta']
+    del kwargs['dr']
+    recon, radial, Beta, QLz = linbasex_transform_full(**kwargs)
 
     # unpack upper right quadrant
     inv_IM = abel.tools.symmetry.get_image_quadrants(recon)[0]
